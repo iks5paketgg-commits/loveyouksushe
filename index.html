@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Эта эмоция закрыта кодом</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#450911;color:#fff;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;font-family:Georgia,serif;overflow:hidden;padding:16px}
+.bg{position:fixed;inset:0;transition:opacity 1.8s;z-index:0}
+.bg-red{background:radial-gradient(circle at 50% 30%,#6b121c,#450911 65%,#260308)}
+.bg-plum{background:radial-gradient(circle at 50% 45%,#362247,#21132e 65%,#12091c);opacity:0}
+body.unlocked .bg-plum{opacity:1}
+.stars{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 2s;z-index:1;background-image:radial-gradient(1.5px 1.5px at 15% 20%,rgba(255,255,255,.85),transparent),radial-gradient(1px 1px at 82% 14%,rgba(255,255,255,.7),transparent),radial-gradient(2px 2px at 28% 78%,rgba(255,255,255,.8),transparent),radial-gradient(1.5px 1.5px at 90% 65%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 45% 10%,rgba(255,255,255,.6),transparent),radial-gradient(1.5px 1.5px at 10% 55%,rgba(255,255,255,.75),transparent),radial-gradient(1px 1px at 72% 88%,rgba(255,255,255,.8),transparent)}
+body.unlocked .stars{opacity:1}
+.heart-box{position:fixed;width:96px;height:88px;z-index:1;pointer-events:none;transition:opacity 1s}
+body.unlocked .heart-box{opacity:0}
+.h-top{top:14px;left:14px}.h-bot{bottom:16px;right:14px}
+.heart-box svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+#lock{display:flex;flex-direction:column;align-items:center;width:100%;max-width:320px;z-index:2;transition:opacity .6s}
+h1{font-size:23px;font-weight:400;text-align:center;margin-bottom:8px}
+.sub{font-size:16px;font-style:italic;color:rgba(255,255,255,.88);text-align:center;margin-bottom:18px;min-height:40px;display:flex;align-items:center;justify-content:center}
+.sub.err{color:#ffd1d6;font-weight:700}
+.dots{display:flex;gap:12px;margin-bottom:22px}
+.dot{width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(255,255,255,.65);transition:.2s}
+.dot.fill{background:#fff;border-color:#fff;box-shadow:0 0 8px #fff}
+.shake{animation:shk .35s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,62px);gap:12px 16px;font-family:sans-serif}
+.btn{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.32);color:#fff;font-size:23px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.btn:active{background:rgba(255,255,255,.32);transform:scale(.94)}
+.empty{visibility:hidden}
+#secret{display:none;flex-direction:column;align-items:center;text-align:center;z-index:2;transition:1.4s}
+#secret.hide{opacity:0;transform:translateY(8px) scale(.95)}
+.step-txt{color:#fff;text-shadow:0 0 18px rgba(255,220,235,.9);opacity:0;transform:translateY(8px) scale(.95);transition:1.3s}
+.step-txt.show{opacity:1;transform:translateY(0) scale(1)}
+.name{font-family:'Brush Script MT',Georgia,cursive,serif;font-style:italic;font-size:34px;margin-bottom:4px}
+.letter-title{font-size:34px}
+#envBox{display:none;flex-direction:column;align-items:center;z-index:3;opacity:0;transform:translateY(8px) scale(.95);transition:1.4s}
+#envBox.show{opacity:1;transform:translateY(0) scale(1)}
+.envelope{width:275px;height:185px;background:#e4dfec;border-radius:16px;position:relative;box-shadow:0 15px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:16px;cursor:pointer;transition:1s}
+.envelope.expanded{background:transparent;box-shadow:none;cursor:default}
+.paper{position:fixed;left:50%;top:50%;width:247px;height:155px;transform:translate(-50%,-92px);background:linear-gradient(180deg,#ffffff 0%,#fcfaff 48%,#f2eef7 50%,#ffffff 52%,#faf8fc 100%);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.22);z-index:1;transition:transform 1.1s cubic-bezier(.22,1,.36,1) .35s,width 1.2s cubic-bezier(.22,1,.36,1) 1.35s,height 1.2s cubic-bezier(.22,1,.36,1) 1.35s,border-radius 1.2s ease 1.35s,box-shadow 1.2s ease 1.35s;padding:24px 20px;color:#3b2338;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:left}
+.paper::after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,transparent,rgba(160,140,180,.18),transparent);box-shadow:0 1px 4px rgba(0,0,0,.04);opacity:0;transition:opacity 1s ease 2s;pointer-events:none}
+.envelope.expanded .paper::after{opacity:1}
+.envelope.opened .paper{transform:translate(-50%,-155px)}
+.envelope.expanded .paper{width:min(88vw,350px);height:78vh;transform:translate(-50%,-50%);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.65),inset 0 0 25px rgba(235,225,245,.5);z-index:10}
+.paper-content{width:100%;opacity:0;transform:translateY(10px);transition:opacity 1.2s ease 2.2s,transform 1.2s ease 2.2s}
+.envelope.expanded .paper-content{opacity:1;transform:translateY(0)}
+.paper-header{font-family:'Brush Script MT',Georgia,cursive,serif;font-style:italic;font-size:25px;color:#b678a8;margin-bottom:14px;text-align:center}
+.paper-body{font-size:15px;line-height:1.58;color:#382636}
+.close-bar{display:block;width:100%;margin-top:20px;padding:12px;background:#f5c518;color:#fff;font-family:sans-serif;font-size:16px;font-weight:700;text-align:center;border:none;border-radius:12px;box-shadow:0 4px 14px rgba(245,197,24,.45);text-shadow:0 1px 2px rgba(0,0,0,.22);cursor:pointer;transition:transform .15s}
+.close-bar:active{transform:scale(.96)}
+.pocket,.flap,.env-name,.env-hint{transition:opacity .9s}
+.envelope.expanded .pocket,.envelope.expanded .flap,.envelope.expanded .env-name,.envelope.expanded .env-hint{opacity:0;pointer-events:none}
+.pocket{position:absolute;inset:0;background:linear-gradient(145deg,#fff,#f0edf5);border-radius:16px;clip-path:polygon(0 0,50% 48%,100% 0,100% 100%,0 100%);z-index:2;pointer-events:none}
+.flap{position:absolute;top:0;left:0;right:0;height:105px;background:linear-gradient(180deg,#e4dfec,#f7f5fa);clip-path:polygon(0 0,50% 92%,100% 0);border-radius:16px 16px 0 0;transform-origin:top;transition:.7s;z-index:3;pointer-events:none}
+.envelope.opened .flap{transform:rotateX(180deg);z-index:0}
+.seal-wrap{width:46px;height:46px;position:relative;z-index:4}
+.seal-whole,.shard{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e085ff,#b84de6 65%,#8e2bb8);border:2px solid #d573f7;display:flex;align-items:center;justify-content:center;color:#f7d9ff;font-size:18px}
+.shard{position:absolute;inset:0;opacity:0;pointer-events:none}
+.s1{clip-path:polygon(0 0,52% 0,48% 52%,0 68%)}.s2{clip-path:polygon(52% 0,100% 0,100% 65%,48% 52%)}.s3{clip-path:polygon(0 68%,48% 52%,100% 65%,100% 100%,0 100%)}
+.envelope.opened .seal-whole{display:none}
+.envelope.opened .s1{animation:dL .95s forwards}.envelope.opened .s2{animation:dR .95s forwards}.envelope.opened .s3{animation:dB .9s forwards}
+@keyframes dL{0%{opacity:1}100%{opacity:0;transform:translate(-32px,155px) rotate(-48deg)}}
+@keyframes dR{0%{opacity:1}100%{opacity:0;transform:translate(34px,155px) rotate(52deg)}}
+@keyframes dB{0%{opacity:1}100%{opacity:0;transform:translate(4px,175px) rotate(22deg)}}
+.env-name{margin-top:8px;min-height:28px;font-style:italic;font-size:21px;color:#8c7d96;z-index:4}
+.env-hint{margin-top:44px;font-size:17px;color:#fff;white-space:nowrap;text-shadow:0 0 14px rgba(255,220,235,.85);opacity:0;transform:translateY(22px) scale(.92);transition:.65s}
+.env-hint.show{opacity:1;transform:translateY(0) scale(1)}
+</style>
+</head>
+<body>
+<div class="bg bg-red"></div><div class="bg bg-plum"></div><div class="stars"></div>
+<div class="heart-box h-top"><svg viewBox="0 0 100 90"><defs><clipPath id="c1"><path d="M50 86C50 86 6 56 6 27 6 13 17 4 30 4 39 4 46 9 50 17 54 9 61 4 70 4 83 4 94 13 94 27 94 56 50 86 50 86Z"/></clipPath></defs><image href="1.jpg" width="100" height="90" preserveAspectRatio="xMidYMid slice" clip-path="url(#c1)"/><path d="M50 86C50 86 6 56 6 27 6 13 17 4 30 4 39 4 46 9 50 17 54 9 61 4 70 4 83 4 94 13 94 27 94 56 50 86 50 86Z" fill="none" stroke="#ff3b4e" stroke-width="3"/></svg></div>
+<div class="heart-box h-bot"><svg viewBox="0 0 100 90"><defs><clipPath id="c2"><path d="M50 86C50 86 6 56 6 27 6 13 17 4 30 4 39 4 46 9 50 17 54 9 61 4 70 4 83 4 94 13 94 27 94 56 50 86 50 86Z"/></clipPath></defs><image href="2.jpg" width="100" height="90" preserveAspectRatio="xMidYMid slice" clip-path="url(#c2)"/><path d="M50 86C50 86 6 56 6 27 6 13 17 4 30 4 39 4 46 9 50 17 54 9 61 4 70 4 83 4 94 13 94 27 94 56 50 86 50 86Z" fill="none" stroke="#ff3b4e" stroke-width="3"/></svg></div>
+<div id="lock"><h1>Эта эмоция закрыта кодом</h1><div class="sub" id="sub">Дата когда мы начали встречаться:)</div><div class="dots" id="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="pad"><div class="btn" onclick="add('1')">1</div><div class="btn" onclick="add('2')">2</div><div class="btn" onclick="add('3')">3</div><div class="btn" onclick="add('4')">4</div><div class="btn" onclick="add('5')">5</div><div class="btn" onclick="add('6')">6</div><div class="btn" onclick="add('7')">7</div><div class="btn" onclick="add('8')">8</div><div class="btn" onclick="add('9')">9</div><div class="empty"></div><div class="btn" onclick="add('0')">0</div><div class="btn" onclick="del()" style="font-size:20px">⌫</div></div></div>
+<div id="secret"><div class="step-txt name" id="nameTxt">Котик,</div><div class="step-txt letter-title" id="titleTxt">тебе письмо</div></div>
+<div id="envBox"><div class="envelope" id="envelope" onclick="openEnv()"><div class="paper"><div class="paper-content"><div class="paper-header">Ты моя любовь навсегда, Ксющенька</div><div class="paper-body">Я на самом деле так сильно тебя люблю, ну вот правда, до такой степени, что от одной мысли о тебе по телу бегут мурашки, а на лице сразу появляется улыбка. Люблю тебя бесконечно, и ведь правда, у меня никогда не было столь важного человека, и никогда больше не будет, ведь ты — моё самое ценное и дорогое, что у меня есть.<br><br>Спасибо большое, что ты рядом, что, несмотря ни на что, ты до сих пор со мной, я это действительно ценю. И знай, что я очень хочу, чтобы мы всегда были вместе, несмотря ни на что, и готов приложить все свои усилия для этого, ведь впервые так сильно кого-то люблю.<br><br>Спасибо большое, что смеешься над моими шутками, даже над плохими:)</div><button class="close-bar" onclick="exitApp(event)">Закрыть</button></div></div><div class="pocket"></div><div class="flap"></div><div class="seal-wrap"><div class="seal-whole">К</div><div class="shard s1"></div><div class="shard s2"></div><div class="shard s3"></div></div><div class="env-name" id="envName"></div></div><div class="env-hint" id="envHint">открой, там подарок внутри</div></div>
+<script>var PASS="290926",code="",dots=document.querySelectorAll(".dot"),errTimer=null,isOpened=false;function upd(){for(var i=0;i<6;i++)dots[i].className=i<code.length?"dot fill":"dot"}function add(n){if(code.length>=6)return;code+=n;upd();if(code.length===6)setTimeout(check,180)}function del(){code=code.slice(0,-1);upd()}function typeEnvName(){var t="Ксюшенька",el=document.getElementById("envName"),i=0,iv=setInterval(function(){el.textContent+=t[i++];if(i>=t.length){clearInterval(iv);setTimeout(function(){document.getElementById("envHint").classList.add("show")},200)}},95)}function openEnv(){if(isOpened)return;isOpened=true;var env=document.getElementById("envelope"),h=document.getElementById("envHint");env.classList.add("opened");h.style.fontStyle="italic";h.textContent="открываю...";setTimeout(function(){env.classList.add("expanded")},1250)}function exitApp(e){if(e)e.stopPropagation();try{window.close()}catch(err){}try{if(navigator.app&&navigator.app.exitApp)navigator.app.exitApp()}catch(err){}setTimeout(function(){location.reload()},150)}function check(){if(code===PASS){var l=document.getElementById("lock"),s=document.getElementById("secret"),nm=document.getElementById("nameTxt"),tt=document.getElementById("titleTxt"),e=document.getElementById("envBox");l.style.opacity="0";document.body.classList.add("unlocked");setTimeout(function(){l.style.display="none";s.style.display="flex";setTimeout(function(){nm.classList.add("show")},100);setTimeout(function(){tt.classList.add("show")},900);setTimeout(function(){s.classList.add("hide")},3400);setTimeout(function(){s.style.display="none";e.style.display="flex";setTimeout(function(){e.classList.add("show")},50);setTimeout(typeEnvName,900)},4800)},600)}else{var d=document.getElementById("dots"),s=document.getElementById("sub");d.classList.add("shake");s.textContent="ты че не помнишь когда мы встречаться начали?????";s.classList.add("err");setTimeout(function(){d.classList.remove("shake");code="";upd()},380);clearTimeout(errTimer);errTimer=setTimeout(function(){s.textContent="Дата когда мы начали встречаться:)";s.classList.remove("err")},3000)}}</script>
+</body>
+</html>
